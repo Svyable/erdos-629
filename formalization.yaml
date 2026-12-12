@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# DRAFT — not submitted. Palomar submission is Sven's per-action decision.
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 629, variant n_two: n(2) = 6"
+  description: >-
+    Lean 4 formalization of Erdős Problem 629 variant
+    erdos_629.variants.n_two as stated in
+    google-deepmind/formal-conjectures
+    (FormalConjectures/ErdosProblems/629.lean, main 9c07ad10, fetched
+    live 2026-12-11): the least number of vertices of a bipartite
+    (2-colourable) graph whose list chromatic number exceeds 2 is 6.
+    Upper bound via K_{2,4} with the standard bad 2-lists; lower bound
+    by proving every bipartite graph on at most 5 vertices is
+    2-choosable (one part has at most 2 vertices; if exactly 2, the
+    other part has at most 3 and each of its vertices forbids at most
+    one of the four colour pairs, unless the two lists share a
+    colour). Definitions (IsKChoosable, listChromaticNumber, n) are
+    copied verbatim from formal-conjectures /
+    FormalConjecturesForMathlib (Apache License 2.0); the proof is
+    original to this package — formal-conjectures states the variant
+    as a sorry with no formal_proof link, and a Palomar registry scan
+    on 2026-12-11 found no entry for problem 629. Classical
+    formalization (Erdos-Rubin-Taylor 1980) — not new mathematics,
+    not a novel resolution. The hmt_recursion and ert_bounds variants
+    are not claimed.
+  authors:
+    - "Sven Hardy Benson"
+  license: "Apache-2.0 (definitions); proof original to this package"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15"]
+
+sources:
+  - title: "Choosability in graphs"
+    authors: ["Paul Erdős", "Arthur L. Rubin", "Herbert Taylor"]
+    id: "ERT80"
+    type: "paper"
+    location: "Proceedings of the West Coast Conference on Combinatorics, Graph Theory and Computing (1979), Congressus Numerantium XXVI (1980), 125-157"
+    relationship: "formalizes"
+    note: "Proved n(2) = 6 (smallest bipartite graph that is not 2-choosable has 6 vertices, e.g. K_{2,4})."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/629.lean"
+    relationship: "adapts"
+    note: "Statement and definitions copied verbatim (Apache-2.0) at main 9c07ad10; the variant is a sorry there with no formal_proof link (checked 2026-12-11)."

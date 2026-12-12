@@ -1,0 +1,1 @@
+{"challenge_module":"Challenge","definition_names":["SimpleGraph.IsKChoosable","SimpleGraph.listChromaticNumber","Erdos629.n"],"enable_nanoda":true,"permitted_axioms":["propext","Quot.sound","Classical.choice"],"solution_module":"Solution","theorem_names":["Erdos629.erdos_629.variants.n_two"]}
