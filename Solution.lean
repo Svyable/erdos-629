@@ -569,7 +569,7 @@ private theorem listChromaticNumber_le_of_isKChoosable
 
 private theorem bot_one_witness :
     ∃ G : SimpleGraph (Fin 1), G.Colorable 2 ∧ 0 < G.listChromaticNumber := by
-  refine ⟨⊥, ⟨Coloring.mk (fun _ => 0) (by
+  refine ⟨⊥, ⟨Coloring.mk (fun _ => (0 : Fin 2)) (by
     intro v w hadj; simp at hadj)⟩, ?_⟩
   apply lt_listChromaticNumber_of_not_isKChoosable
   intro h
@@ -578,11 +578,10 @@ private theorem bot_one_witness :
 
 private theorem top_two_witness :
     ∃ G : SimpleGraph (Fin 2), G.Colorable 2 ∧ 1 < G.listChromaticNumber := by
-  refine ⟨⊤, ⟨Coloring.mk (fun v => v.val) (by
+  refine ⟨⊤, ⟨Coloring.mk (fun v => v) (by
     intro v w hadj
     rw [SimpleGraph.top_adj] at hadj
-    show v.val ≠ w.val
-    exact fun h => hadj (Fin.ext h))⟩, ?_⟩
+    exact hadj)⟩, ?_⟩
   apply lt_listChromaticNumber_of_not_isKChoosable
   intro h
   obtain ⟨C, hC⟩ := h (fun _ => {0}) (by simp)
@@ -597,9 +596,12 @@ theorem n_zero : n 0 = 1 := by
   obtain ⟨G, -, hk⟩ := Nat.sInf_mem
     (s := {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
       0 < G.listChromaticNumber}) ⟨1, bot_one_witness⟩
+  show 1 ≤ sInf {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
+    0 < G.listChromaticNumber}
   by_contra hlt
   push Not at hlt
-  have hm : n 0 = 0 := by omega
+  have hm : sInf {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
+      0 < G.listChromaticNumber} = 0 := by omega
   have hchoosable : G.IsKChoosable 0 := by
     have h := isKChoosable_card G
     simp [hm] at h
@@ -615,9 +617,12 @@ theorem n_one : n 1 = 2 := by
   obtain ⟨G, -, hk⟩ := Nat.sInf_mem
     (s := {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
       1 < G.listChromaticNumber}) ⟨2, top_two_witness⟩
+  show 2 ≤ sInf {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
+    1 < G.listChromaticNumber}
   by_contra hlt
   push Not at hlt
-  have hm : n 1 ≤ 1 := by omega
+  have hm : sInf {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
+      1 < G.listChromaticNumber} ≤ 1 := by omega
   have hchoosable : G.IsKChoosable 1 := by
     apply isKChoosable_of_le _ (isKChoosable_card G)
     simp
@@ -628,13 +633,13 @@ theorem n_one : n 1 = 2 := by
 /-- The ERT bound statement holds at the threshold `k = 1`:
 `2^0 < n 1 ∧ n 1 < 1^2 * 2^3`. -/
 theorem ert_bounds_one : 2 ^ (1 - 1) < n 1 ∧ n 1 < 1 ^ 2 * 2 ^ (1 + 2) := by
-  rw [n_one]; norm_num
+  rw [n_one]; decide
 
 /-- The ERT bound statement fails at `k = 0` (upper bound is `0`), so the
 fc hypothesis `1 ≤ k` in `ert_bounds` is sharp. -/
 theorem ert_bounds_zero_false :
     ¬ (2 ^ (0 - 1) < n 0 ∧ n 0 < 0 ^ 2 * 2 ^ (0 + 2)) := by
-  rw [n_zero]; norm_num
+  rw [n_zero]; decide
 
 end Erdos629
 
