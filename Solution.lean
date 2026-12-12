@@ -540,6 +540,128 @@ theorem erdos_629.variants.n_two : n 2 = 6 := by
   have := listChromaticNumber_le_two hchoosable
   omega
 
+
+/-! ### Threshold correction: `n 0 = 1`, `n 1 = 2`, ERT bounds sharp at `k ≥ 1` -/
+
+private theorem isKChoosable_of_le {V : Type*} {G : SimpleGraph V} {k l : ℕ}
+    (hkl : k ≤ l) (h : G.IsKChoosable k) : G.IsKChoosable l := by
+  intro L hL
+  have hsub : ∀ v, ∃ t : Finset ℕ, t ⊆ L v ∧ t.card = k := fun v =>
+    Finset.exists_subset_card_eq (by rw [hL v]; exact hkl)
+  choose L' hL'sub hL'card using hsub
+  obtain ⟨C, hC⟩ := h L' hL'card
+  exact ⟨C, fun v => hL'sub v (hC v)⟩
+
+private theorem lt_listChromaticNumber_of_not_isKChoosable
+    {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {k : ℕ}
+    (h : ¬ G.IsKChoosable k) : k < G.listChromaticNumber := by
+  have hne : {j : ℕ | G.IsKChoosable j}.Nonempty :=
+    ⟨Fintype.card V, isKChoosable_card G⟩
+  have hmem : G.IsKChoosable G.listChromaticNumber := Nat.sInf_mem hne
+  by_contra hle
+  push Not at hle
+  exact h (isKChoosable_of_le hle hmem)
+
+private theorem listChromaticNumber_le_of_isKChoosable
+    {V : Type*} {G : SimpleGraph V} {k : ℕ} (h : G.IsKChoosable k) :
+    G.listChromaticNumber ≤ k :=
+  Nat.sInf_le h
+
+/-- Degenerate threshold: `n 0 = 1` (one isolated vertex is not
+0-choosable; the empty graph is). -/
+theorem n_zero : n 0 = 1 := by
+  apply le_antisymm
+  · apply Nat.sInf_le
+    refine ⟨⊥, ⟨Coloring.mk (fun _ => 0) (by simp)⟩, ?_⟩
+    apply lt_listChromaticNumber_of_not_isKChoosable
+    intro h
+    obtain ⟨C, hC⟩ := h (fun _ => ∅) (by simp)
+    exact absurd (hC 0) (by simp)
+  · by_contra hlt
+    push Not at hlt
+    interval_cases hn : n 0
+    · obtain ⟨G, -, hk⟩ := Nat.sInf_mem
+        (s := {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
+          0 < G.listChromaticNumber})
+        ⟨1, ⊥, ⟨Coloring.mk (fun _ => 0) (by simp)⟩,
+          lt_listChromaticNumber_of_not_isKChoosable (G := (⊥ : SimpleGraph (Fin 1)))
+            (by intro h; obtain ⟨C, hC⟩ := h (fun _ => ∅) (by simp);
+                exact absurd (hC 0) (by simp))⟩
+      rw [hn] at hk
+      have hle : G.listChromaticNumber ≤ 0 :=
+        listChromaticNumber_le_of_isKChoosable (by
+          intro L hL; exact ⟨Coloring.mk (fun v => v.elim0) (fun {v} => v.elim0),
+            fun v => v.elim0⟩)
+      omega
+
+/-- Threshold case: `n 1 = 2` (an edge is not 1-choosable with both lists
+`{0}`; every graph on at most one vertex is 1-choosable). -/
+theorem n_one : n 1 = 2 := by
+  apply le_antisymm
+  · apply Nat.sInf_le
+    refine ⟨⊤, ⟨Coloring.mk (fun v => v.val) (by
+      intro v w hadj; simp [SimpleGraph.top_adj] at hadj ⊢; exact hadj)⟩, ?_⟩
+    apply lt_listChromaticNumber_of_not_isKChoosable
+    intro h
+    obtain ⟨C, hC⟩ := h (fun _ => {0}) (by simp)
+    have h0 : C 0 = 0 := by simpa using hC 0
+    have h1 : C 1 = 0 := by simpa using hC 1
+    exact C.valid (by simp [SimpleGraph.top_adj]) (h0.trans h1.symm)
+  · by_contra hlt
+    push Not at hlt
+    have hwit : ∃ G : SimpleGraph (Fin 2), G.Colorable 2 ∧
+        1 < G.listChromaticNumber :=
+      ⟨⊤, ⟨Coloring.mk (fun v => v.val) (by
+        intro v w hadj; simp [SimpleGraph.top_adj] at hadj ⊢; exact hadj)⟩,
+       lt_listChromaticNumber_of_not_isKChoosable (by
+        intro h
+        obtain ⟨C, hC⟩ := h (fun _ => {0}) (by simp)
+        have h0 : C 0 = 0 := by simpa using hC 0
+        have h1 : C 1 = 0 := by simpa using hC 1
+        exact C.valid (by simp [SimpleGraph.top_adj]) (h0.trans h1.symm))⟩
+    obtain ⟨G, -, hk⟩ := Nat.sInf_mem
+      (s := {m : ℕ | ∃ G : SimpleGraph (Fin m), G.Colorable 2 ∧
+        1 < G.listChromaticNumber}) ⟨2, hwit⟩
+    have hm : n 1 ≤ 1 := by omega
+    -- The sInf witness lives on `Fin (n 1)` with `n 1 ≤ 1`, hence is
+    -- 1-choosable: any two vertices coincide, so no edge constraint bites.
+    have hchoosable : G.IsKChoosable 1 := by
+      intro L hL
+      by_cases hne : Nonempty (Fin (n 1))
+      · obtain ⟨v₀⟩ := hne
+        obtain ⟨c, hc⟩ : ∃ c, c ∈ L v₀ := by
+          have := hL v₀
+          exact Finset.card_pos.mp (by omega)
+        refine ⟨Coloring.mk (fun _ => c) ?_, fun v => ?_⟩
+        · intro v w hadj
+          have hv : v = v₀ := by
+            apply Fin.ext; have := v.isLt; have := v₀.isLt; omega
+          have hw : w = v₀ := by
+            apply Fin.ext; have := w.isLt; have := v₀.isLt; omega
+          subst hv; subst hw; exact absurd hadj G.irrefl
+        · have hv : v = v₀ := by
+            apply Fin.ext; have := v.isLt; have := v₀.isLt; omega
+          subst hv; exact hc
+      · exact ⟨Coloring.mk (fun v => absurd ⟨v⟩ hne) (fun {v} => absurd ⟨v⟩ hne),
+          fun v => absurd ⟨v⟩ hne⟩
+    have hle := listChromaticNumber_le_of_isKChoosable hchoosable
+    omega
+
+/-- The ERT bound statement holds at the threshold `k = 1`:
+`2^0 < n 1 ∧ n 1 < 1^2 * 2^3`. -/
+theorem ert_bounds_one : 2 ^ (1 - 1) < n 1 ∧ n 1 < 1 ^ 2 * 2 ^ (1 + 2) := by
+  rw [n_one]; norm_num
+
+/-- The ERT bound statement fails at `k = 0` (upper bound is `0`), so the
+fc hypothesis `1 ≤ k` in `ert_bounds` is sharp. -/
+theorem ert_bounds_zero_false :
+    ¬ (2 ^ (0 - 1) < n 0 ∧ n 0 < 0 ^ 2 * 2 ^ (0 + 2)) := by
+  rw [n_zero]; norm_num
+
 end Erdos629
 
 #print axioms Erdos629.erdos_629.variants.n_two
+#print axioms Erdos629.n_zero
+#print axioms Erdos629.n_one
+#print axioms Erdos629.ert_bounds_one
+#print axioms Erdos629.ert_bounds_zero_false
