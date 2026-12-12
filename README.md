@@ -17,7 +17,10 @@ proves, in Lean 4 / Mathlib `v4.33.1`:
 | `Erdos629.erdos_629.variants.n_two` | `n 2 = 6` | Erdős–Rubin–Taylor [ERT80] |
 
 Not claimed: the main problem (open), `n_three`, `hmt_recursion`,
-`ert_bounds`, `property_b`, `radhakrishnan_srinivasan`. The
+`ert_bounds` for general `k`, `property_b`, `radhakrishnan_srinivasan`.
+Threshold correction proved here: `n 0 = 1`, `n 1 = 2`, the ERT bound
+statement holds at `k = 1` and fails at `k = 0`, so the fc hypothesis
+`1 ≤ k` is sharp (supplementary; not a registry row). The
 `hmt_recursion` and `ert_bounds` variants are general-`k` results and
 were assessed not cheap; they remain open here. A Palomar registry
 scan on 2026-12-11 found no entry for problem 629, and
