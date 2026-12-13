@@ -76,6 +76,7 @@ theorem no_coloring_iff_blocked (E : I → J → Prop) (L : I → Finset ℕ)
     obtain ⟨i,hi,he⟩ := mem_used.mp (hsub (hg j))
     exact hsep i j hi he
 
+omit [Fintype I] in
 theorem left_choice {k : ℕ} (hk : 0<k) (L : I → Finset ℕ)
     (hL : ∀ i, (L i).card=k) : ∃ f : I → ℕ, ∀ i, f i ∈ L i := by
   classical
@@ -86,6 +87,7 @@ theorem left_choice {k : ℕ} (hk : 0<k) (L : I → Finset ℕ)
 
 /-- A seed palette that hits all left lists and has fewer than k colours
 always extends, even when every possible cross edge is present. -/
+omit [Fintype I] in
 theorem coloring_of_palette {k : ℕ} (E : I → J → Prop)
     (L : I → Finset ℕ) (R : J → Finset ℕ) (hR : ∀ j, (R j).card=k)
     (P : Finset ℕ) (hP : P.card<k)
@@ -124,7 +126,7 @@ theorem palette_budget_of_bad {k : ℕ} (hk : 0<k) (E : I → J → Prop)
     by_cases h : ∃ c∈P,c∈L i
     · obtain ⟨c,hc,hl⟩ := h
       exact ⟨c,Finset.mem_union_left _ hc,hl⟩
-    · have hi : i∈M := by simp [M,h]
+    · have hi : i∈M := Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩
       exact ⟨f i,Finset.mem_union_right _ (Finset.mem_image_of_mem _ hi),hf i⟩
   by_contra! hn
   exact hbad (coloring_of_palette E L R hR Q (by omega) hhit)
@@ -279,6 +281,7 @@ def crossGraph (E : I → J → Prop) : SimpleGraph (I ⊕ J) where
     cases v <;> cases w <;> exact h⟩
   loopless := ⟨by intro v h; cases v <;> exact h⟩
 
+omit [Fintype I] in
 theorem cross_graph_coloring_iff (E : I → J → Prop) (L : I → Finset ℕ)
     (R : J → Finset ℕ) :
     CrossColorable E L R ↔
@@ -379,7 +382,7 @@ theorem sharp_graph_not_choosable (k : ℕ) :
 
 /-- The constructed right shore has precisely the optimal number of vertices. -/
 theorem sharp_right_card (k : ℕ) : Fintype.card (Fin k → Fin k)=k^k := by
-  simp [Fintype.card_fun]
+  simp
 
 
 /-- Universal right vertices; a missing edge prevents the vertex from
@@ -388,6 +391,7 @@ noncomputable def universalRight [Fintype J] (E : I → J → Prop) : Finset J :
   classical
   exact Finset.univ.filter (fun j => ∀ i, E i j)
 
+omit [Fintype I] in
 theorem mem_universalRight [Fintype J] {E : I → J → Prop} {j : J} :
     j∈universalRight E ↔ ∀ i, E i j := by
   classical
