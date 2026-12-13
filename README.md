@@ -63,3 +63,8 @@ by design; the solution path has none.
 
 Submission to Palomar and any upstream formal-conjectures PR are
 Sven's per-action decisions; nothing here has been submitted.
+
+## License
+
+Apache License 2.0 — see `LICENSE`. Attribution and license scope
+for copied/ported material: see `NOTICE.md`.
