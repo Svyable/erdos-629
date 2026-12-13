@@ -381,6 +381,91 @@ theorem sharp_graph_not_choosable (k : ℕ) :
 theorem sharp_right_card (k : ℕ) : Fintype.card (Fin k → Fin k)=k^k := by
   simp [Fintype.card_fun]
 
+
+/-- Universal right vertices; a missing edge prevents the vertex from
+blocking any full transversal of a k-vertex left shore. -/
+noncomputable def universalRight [Fintype J] (E : I → J → Prop) : Finset J := by
+  classical
+  exact Finset.univ.filter (fun j => ∀ i, E i j)
+
+theorem mem_universalRight [Fintype J] {E : I → J → Prop} {j : J} :
+    j∈universalRight E ↔ ∀ i, E i j := by
+  classical
+  simp [universalRight]
+
+/-- Exact graph classification: total right-shore size alone is not the
+invariant. Only the number of vertices adjacent to the entire small shore
+matters. This also proves necessity at every larger opposite-shore size. -/
+theorem small_shore_choosable_iff [Fintype J] {k : ℕ} (hk : 0<k)
+    (E : I → J → Prop) (hI : Fintype.card I=k) :
+    (crossGraph E).IsKChoosable k ↔ (universalRight E).card<k^k := by
+  classical
+  constructor
+  · intro hchoosable
+    by_contra! hn
+    let e : I ≃ Fin k := Fintype.equivFinOfCardEq hI
+    let U := universalRight E
+    let T := Fin k → Fin k
+    have hcard : Fintype.card T ≤ Fintype.card ↥U := by
+      change Fintype.card (Fin k → Fin k) ≤ Fintype.card ↥U
+      rw [sharp_right_card,Fintype.card_coe]
+      exact hn
+    obtain ⟨emb⟩ := Function.Embedding.nonempty_of_card_le hcard
+    let b : T → J := fun f => (emb f).val
+    have hb : Function.Injective b := by
+      intro f g he
+      exact emb.injective (Subtype.ext he)
+    let L : I → Finset ℕ := fun i => leftList k (e i)
+    let R : J → Finset ℕ := fun j =>
+      if h : ∃ f : T, b f=j then rightList k (Classical.choose h) else Finset.range k
+    have hR : ∀ j, (R j).card=k := by
+      intro j
+      unfold R
+      split
+      · exact rightList_card _ _
+      · exact Finset.card_range _
+    have hRb (f : T) : R (b f)=rightList k f := by
+      let hex : ∃ g : T, b g=b f := ⟨f,rfl⟩
+      show (if h : ∃ g : T, b g=b f then rightList k (Classical.choose h) else Finset.range k)=_
+      rw [dif_pos hex]
+      exact congrArg (rightList k) (hb (Classical.choose_spec hex))
+    have hLists : ∀ v, (Sum.elim L R v).card=k := by
+      intro v
+      cases v with
+      | inl i => exact leftList_card k (e i)
+      | inr j => exact hR j
+    obtain ⟨C,hC⟩ := hchoosable (Sum.elim L R) hLists
+    obtain ⟨f,g,hf,hg,hsep⟩ := (cross_graph_coloring_iff E L R).mpr ⟨C,hC⟩
+    have hex : ∀ i : Fin k, ∃ j : Fin k, code k (i,j)=f (e.symm i) := by
+      intro i
+      have hm : f (e.symm i)∈leftList k i := by
+        simpa [L] using hf (e.symm i)
+      unfold leftList at hm
+      obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hm
+      exact ⟨j,hj⟩
+    choose v hv using hex
+    have hblocked := hg (b v)
+    rw [hRb v] at hblocked
+    obtain ⟨i,hi⟩ := mem_colors.mp hblocked
+    have hE : E (e.symm i) (b v) :=
+      mem_universalRight.mp (emb v).property (e.symm i)
+    exact hsep (e.symm i) (b v) hE ((hv i).symm.trans hi)
+  · intro hcap L hL
+    let A : I → Finset ℕ := fun i => L (Sum.inl i)
+    let B : J → Finset ℕ := fun j => L (Sum.inr j)
+    have hgood : CrossColorable E A B := by
+      by_contra hb
+      obtain ⟨U,hU,hcard⟩ := universal_blocker_count hk E A B hI
+        (fun i => hL (Sum.inl i)) (fun j => hL (Sum.inr j)) hb
+      have hsub : U⊆universalRight E := fun j hj =>
+        mem_universalRight.mpr (hU j hj)
+      exact (not_le_of_gt hcap) (hcard.trans (Finset.card_le_card hsub))
+    obtain ⟨C,hC⟩ := (cross_graph_coloring_iff E A B).mp hgood
+    refine ⟨C,?_⟩
+    intro v
+    cases v <;> exact hC _
+
+#print axioms small_shore_choosable_iff
 #print axioms palette_budget_of_bad
 #print axioms bad_iff_transversal_blockers
 #print axioms universal_blocker_count
