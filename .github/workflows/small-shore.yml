@@ -1,0 +1,49 @@
+name: Small shore transversal rigidity
+on:
+  push:
+    paths:
+      - 'SmallShore.lean'
+      - 'research/small-shore/**'
+      - '.github/workflows/small-shore.yml'
+  pull_request:
+    paths:
+      - 'SmallShore.lean'
+      - 'research/small-shore/**'
+      - '.github/workflows/small-shore.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          git rev-parse HEAD
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.33.1
+      - name: Fetch pinned Mathlib
+        run: |
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = 0df444a360eaa60ab8c11dca51a86af692955474
+      - name: Compile graph bridge and new theorem
+        run: |
+          set -euo pipefail
+          lake build Solution
+          lake env lean -DwarningAsError=true SmallShore.lean | tee audit.log
+          python3 research/small-shore/audit.py audit.log
+      - name: Independent exact finite controls
+        run: |
+          python3 research/small-shore/replay.py
+          python3 -O research/small-shore/replay.py
