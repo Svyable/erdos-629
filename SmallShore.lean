@@ -85,9 +85,9 @@ theorem left_choice {k : ℕ} (hk : 0<k) (L : I → Finset ℕ)
   choose f hf using h
   exact ⟨f,hf⟩
 
+omit [Fintype I] in
 /-- A seed palette that hits all left lists and has fewer than k colours
 always extends, even when every possible cross edge is present. -/
-omit [Fintype I] in
 theorem coloring_of_palette {k : ℕ} (E : I → J → Prop)
     (L : I → Finset ℕ) (R : J → Finset ℕ) (hR : ∀ j, (R j).card=k)
     (P : Finset ℕ) (hP : P.card<k)
@@ -391,7 +391,6 @@ noncomputable def universalRight [Fintype J] (E : I → J → Prop) : Finset J :
   classical
   exact Finset.univ.filter (fun j => ∀ i, E i j)
 
-omit [Fintype I] in
 theorem mem_universalRight [Fintype J] {E : I → J → Prop} {j : J} :
     j∈universalRight E ↔ ∀ i, E i j := by
   classical
